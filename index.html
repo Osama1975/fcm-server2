@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة إرسال الإشعارات</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      width: 400px;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    h2 {
+      color: #2f3640;
+      margin-bottom: 25px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #dcdde1;
+      font-size: 16px;
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      height: 100px;
+    }
+
+    button {
+      background-color: #0097e6;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: #0652DD;
+    }
+
+    .message {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .success {
+      color: green;
+    }
+
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>إرسال إشعار</h2>
+
+    <input id="title" placeholder="عنوان الإشعار">
+    <textarea id="body" placeholder="نص الإشعار"></textarea>
+
+    <button onclick="sendNotification()">إرسال الإشعار</button>
+
+    <div class="message" id="message"></div>
+  </div>
+
+  <script>
+    function sendNotification() {
+      const title = document.getElementById("title").value.trim();
+      const body = document.getElementById("body").value.trim();
+      const messageDiv = document.getElementById("message");
+
+      if(!title || !body){
+        messageDiv.textContent = "الرجاء ملء جميع الحقول!";
+        messageDiv.className = "message error";
+        return;
+      }
+
+      fetch("http://localhost:3000/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, body })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if(data.success){
+          messageDiv.textContent = "✅ تم إرسال الإشعار بنجاح!";
+          messageDiv.className = "message success";
+          // مسح الحقول بعد الإرسال
+          document.getElementById("title").value = "";
+          document.getElementById("body").value = "";
+        } else {
+          messageDiv.textContent = "❌ حدث خطأ أثناء الإرسال";
+          messageDiv.className = "message error";
+        }
+      })
+      .catch(err => {
+        messageDiv.textContent = "❌ خطأ في الاتصال بالسيرفر";
+        messageDiv.className = "message error";
+      });
+    }
+  </script>
+
+</body>
+</html>
